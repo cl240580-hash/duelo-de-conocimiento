@@ -88,30 +88,27 @@
   <!-- VISTA 2: BILLETERA -->
   <div id="view-wallet" class="hidden">
     <div class="card">
-      <h2>💳 Inyectar Saldo (Recarga)</h2>
-      <select id="recMetodo">
-        <option value="Pago Móvil">Pago Móvil (VES a tasa BCV/USDT)</option>
-        <option value="USDT (Binance/TRC20)">USDT (Binance Pay / TRC20)</option>
-      </select>
-      <input type="number" id="recMonto" placeholder="Monto en USD (ej. 5)">
-      <input type="text" id="recRef" placeholder="Últimos 6 dígitos de referencia o Hash">
-      <button class="btn-primary" onclick="enviarMovimiento('RECARGA')">REPORTAR RECARGA</button>
+      <h2>💳 Recargar con Binance Pay (USDT)</h2>
+      <div style="background:#101611; border:1px dashed var(--gold); border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:12px; color:var(--muted);">Envía USDT (sin comisión) a este Binance Pay ID:</div>
+        <div id="binancePayId" style="font-size:20px; font-weight:800; color:var(--gold); margin:6px 0; letter-spacing:1px;">38929470</div>
+        <button class="btn-chip" style="padding:6px 12px; width:auto; font-size:12px;" onclick="copiarBinance()">📋 Copiar Pay ID</button>
+      </div>
+
+      <input type="number" id="recMonto" step="0.01" placeholder="Monto exacto enviado en USDT (ej. 5)">
+      <input type="text" id="recRef" placeholder="ID de Orden de Binance Pay (Order ID)">
+      <button class="btn-primary" id="btnRecarga" onclick="enviarMovimiento('RECARGA')">VALIDAR Y ABONAR AL INSTANTE</button>
       <div id="recMsg" class="status-msg"></div>
     </div>
 
     <div class="card">
-      <h2>🏦 Retirar Ganancias</h2>
-      <select id="retMetodo">
-        <option value="Pago Móvil">Pago Móvil</option>
-        <option value="USDT">USDT (Binance Pay / TRC20)</option>
-      </select>
-      <input type="number" id="retMonto" placeholder="Monto a retirar en USD">
-      <input type="text" id="retDatos" placeholder="Banco, Teléfono, Cédula o ID Binance">
+      <h2>🏦 Retirar Ganancias (USDT)</h2>
+      <input type="number" id="retMonto" step="0.01" placeholder="Monto a retirar en USDT">
+      <input type="text" id="retDatos" placeholder="Tu Binance Pay ID o correo de Binance">
       <button class="btn-primary" onclick="enviarMovimiento('RETIRO')">SOLICITAR RETIRO</button>
       <div id="retMsg" class="status-msg"></div>
     </div>
   </div>
-
   <!-- VISTA 3: RANKING -->
   <div id="view-rank" class="hidden">
     <div class="card">
@@ -282,18 +279,35 @@
     document.getElementById("lobbyMsg").innerText = "";
   }
 
+ function copiarBinance() {
+    const id = document.getElementById("binancePayId").innerText.trim();
+    navigator.clipboard.writeText(id);
+    tg.showAlert("Binance Pay ID copiado: " + id);
+  }
+
   async function enviarMovimiento(tipo) {
     const isRec = tipo === "RECARGA";
-    const metodo = document.getElementById(isRec ? "recMetodo" : "retMetodo").value;
     const monto = document.getElementById(isRec ? "recMonto" : "retMonto").value;
     const referencia = document.getElementById(isRec ? "recRef" : "retDatos").value;
     const msgEl = document.getElementById(isRec ? "recMsg" : "retMsg");
 
-    msgEl.innerText = "Procesando...";
-    const res = await apiCall({ action: "solicitarMovimiento", tgId: userState.id, tipo, monto, metodo, referencia });
-    if (res.error) { msgEl.innerText = "⚠️ " + res.error; return; }
-    msgEl.innerText = `✅ Registrado (${res.txId}). Pendiente de validación.`;
-    if (!isRec) { userState.saldo -= Number(monto); renderHeader(); }
+    msgEl.innerText = isRec ? "Validando pago en Binance..." : "Procesando retiro...";
+    const res = await apiCall({ action: "solicitarMovimiento", tgId: userState.id, tipo, monto, metodo: "Binance Pay", referencia });
+
+    if (res.error) {
+      msgEl.innerText = "⚠️ " + res.error;
+      return;
+    }
+    userState.saldo = res.nuevoSaldo;
+    renderHeader();
+
+    if (res.auto) {
+      msgEl.innerText = `✅ ¡Pago validado! Se abonaron $${monto} USDT a tu saldo.`;
+      document.getElementById("recMonto").value = "";
+      document.getElementById("recRef").value = "";
+    } else {
+      msgEl.innerText = `✅ Retiro registrado (${res.txId}). Se enviará a tu Binance Pay.`;
+    }
   }
 
   async function guardarPromo() {
