@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Duelo de Jinetas</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1410;
+      --card: #1a221c;
+      --olive: #4b6043;
+      --gold: #d4af37;
+      --text: #eef2ee;
+      --muted: #93a396;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px 14px 80px; background: var(--bg); color: var(--text); }
+    .header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 14px; border-radius: 12px; border: 1px solid #2b382d; margin-bottom: 14px; }
+    .badge { background: rgba(212,175,55,0.15); color: var(--gold); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 16px; border: 1px solid var(--gold); }
+    .card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid #2b382d; margin-bottom: 12px; }
+    h2, h3 { margin: 0 0 10px; color: var(--gold); font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.15s; }
+    .btn-primary { background: var(--gold); color: #0f1410; }
+    .btn-opt { background: #243027; color: var(--text); border: 1px solid #354739; text-align: left; margin-bottom: 8px; }
+    .btn-opt.active, .btn-chip.active { background: var(--olive); border-color: var(--gold); color: #fff; }
+    .btn-chip { background: #243027; color: var(--text); border: 1px solid #354739; padding: 10px; }
+    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #354739; background: #101611; color: var(--text); margin-bottom: 10px; }
+    .timer-bar { height: 8px; background: #243027; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+    .timer-fill { height: 100%; background: var(--gold); width: 100%; transition: width 0.1s linear; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131a15; display: flex; border-top: 1px solid #2b382d; padding: 8px; gap: 6px; }
+    .nav button { background: transparent; color: var(--muted); padding: 8px; font-size: 12px; }
+    .nav button.active { color: var(--gold); background: #1d2720; }
+    .hidden { display: none; }
+    .rank-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #263329; font-size: 14px; }
+    .status-msg { font-size: 13px; color: var(--gold); margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <div id="uAlias" style="font-weight:700; font-size:15px;">Cargando...</div>
+      <div id="uPromo" style="font-size:12px; color:var(--muted);">Promoción: --</div>
+    </div>
+    <div class="badge" id="uSaldo">$0.00</div>
+  </div>
+
+  <!-- VISTA 1: BATALLA -->
+  <div id="view-play">
+    <div id="lobby" class="card">
+      <h2>⚔️ Selecciona tu Misión</h2>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn-chip active" id="m-1v1" onclick="setModo('1v1')">DUELO 1 vs 1<br><small>Pozo 2x (85%)</small></button>
+        <button class="btn-chip" id="m-10P" onclick="setModo('10P')">SALA 10 JUG.<br><small>Pozo 10x (85%)</small></button>
+      </div>
+
+      <h3>Monto de Apuesta</h3>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <button class="btn-chip active" id="a-1" onclick="setApuesta(1)">$1</button>
+        <button class="btn-chip" id="a-2" onclick="setApuesta(2)">$2</button>
+        <button class="btn-chip" id="a-5" onclick="setApuesta(5)">$5</button>
+      </div>
+
+      <button class="btn-primary" id="btnIniciar" onclick="iniciarBatalla()">INICIAR COMBATE (60s)</button>
+      <div id="lobbyMsg" class="status-msg"></div>
+    </div>
+
+    <div id="arena" class="card hidden">
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <span id="qCat" style="color:var(--gold); font-weight:700;">DOCTRINA</span>
+        <span id="qTimer">60.0s</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div id="qTexto" style="font-size:16px; font-weight:600; margin-bottom:14px; line-height:1.4;"></div>
+      <div id="qOpciones"></div>
+    </div>
+
+    <div id="resultado" class="card hidden" style="text-align:center;">
+      <h2 id="resTitulo">RESULTADO</h2>
+      <p id="resDetalle" style="font-size:15px; line-height:1.5;"></p>
+      <button class="btn-primary" onclick="volverLobby()">NUEVA PARTIDA</button>
+    </div>
+  </div>
+
+  <!-- VISTA 2: BILLETERA -->
+  <div id="view-wallet" class="hidden">
+    <div class="card">
+      <h2>💳 Inyectar Saldo (Recarga)</h2>
+      <select id="recMetodo">
+        <option value="Pago Móvil">Pago Móvil (VES a tasa BCV/USDT)</option>
+        <option value="USDT (Binance/TRC20)">USDT (Binance Pay / TRC20)</option>
+      </select>
+      <input type="number" id="recMonto" placeholder="Monto en USD (ej. 5)">
+      <input type="text" id="recRef" placeholder="Últimos 6 dígitos de referencia o Hash">
+      <button class="btn-primary" onclick="enviarMovimiento('RECARGA')">REPORTAR RECARGA</button>
+      <div id="recMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏦 Retirar Ganancias</h2>
+      <select id="retMetodo">
+        <option value="Pago Móvil">Pago Móvil</option>
+        <option value="USDT">USDT (Binance Pay / TRC20)</option>
+      </select>
+      <input type="number" id="retMonto" placeholder="Monto a retirar en USD">
+      <input type="text" id="retDatos" placeholder="Banco, Teléfono, Cédula o ID Binance">
+      <button class="btn-primary" onclick="enviarMovimiento('RETIRO')">SOLICITAR RETIRO</button>
+      <div id="retMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- VISTA 3: RANKING -->
+  <div id="view-rank" class="hidden">
+    <div class="card">
+      <h2>🏆 Top Oficiales y Promociones</h2>
+      <div id="rankList"></div>
+    </div>
+    <div class="card">
+      <h3>Tu Promoción / Unidad</h3>
+      <input type="text" id="inputPromo" placeholder="Ej. Promoción 2003 / 6to Cuerpo">
+      <button class="btn-primary" onclick="guardarPromo()">GUARDAR PROMOCIÓN</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="active" id="nav-play" onclick="tab('play')">⚔️ Batalla</button>
+    <button id="nav-wallet" onclick="tab('wallet')">💰 Billetera</button>
+    <button id="nav-rank" onclick="tab('rank')">🏆 Ranking</button>
+  </div>
+
+<script>
+  // PEGA AQUÍ LA URL /exec DE TU GOOGLE APPS SCRIPT
+  const API_URL = "https://script.google.com/macros/s/AKfycbxGQSK06I5HEkl4wIlWl43Ne4UmKFCupBnbzPyQm3qonLeP5e0jjQgdjkA43-y583ZFhQ/exec";
+
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  const tgUser = tg.initDataUnsafe?.user || { id: "999999", first_name: "Piloto_Test" };
+  let userState = { id: String(tgUser.id), saldo: 0 };
+  let modoSel = "1v1", apuestaSel = 1;
+  let salaActual = "", preguntas = [], idxPreg = 0, respuestas = [];
+  let startTime = 0, timerInt = null;
+
+  async function apiCall(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  window.onload = async () => {
+    try {
+      const u = await apiCall({ action: "initUser", tgUser });
+      userState = u;
+      renderHeader();
+      renderRanking(u.ranking);
+    } catch (e) {
+      document.getElementById("uAlias").innerText = "Error de conexión";
+    }
+  };
+
+  function renderHeader() {
+    document.getElementById("uAlias").innerText = "🎖️ " + userState.alias;
+    document.getElementById("uPromo").innerText = "Promoción: " + userState.promocion;
+    document.getElementById("uSaldo").innerText = "$" + Number(userState.saldo).toFixed(2);
+  }
+
+  function renderRanking(list) {
+    const html = (list || []).map((r, i) =>
+      `<div class="rank-row"><span>#${i+1} ${r.alias} <small style="color:var(--muted)">(${r.promocion})</small></span><b>${r.victorias} 🏆</b></div>`
+    ).join("");
+    document.getElementById("rankList").innerHTML = html || "<small>Sin registros aún.</small>";
+  }
+
+  function tab(name) {
+    ["play", "wallet", "rank"].forEach(v => {
+      document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      document.getElementById("nav-" + v).classList.toggle("active", v === name);
+    });
+  }
+
+  function setModo(m) {
+    modoSel = m;
+    document.getElementById("m-1v1").classList.toggle("active", m === "1v1");
+    document.getElementById("m-10P").classList.toggle("active", m === "10P");
+  }
+
+  function setApuesta(a) {
+    apuestaSel = a;
+    [1, 2, 5].forEach(v => document.getElementById("a-" + v).classList.toggle("active", v === a));
+  }
+
+  async function iniciarBatalla() {
+    document.getElementById("btnIniciar").disabled = true;
+    document.getElementById("lobbyMsg").innerText = "Desplegando sala...";
+    const res = await apiCall({ action: "unirseAPartida", tgId: userState.id, modo: modoSel, apuesta: apuestaSel });
+    document.getElementById("btnIniciar").disabled = false;
+
+    if (res.error) {
+      document.getElementById("lobbyMsg").innerText = "⚠️ " + res.error;
+      return;
+    }
+    userState.saldo = res.nuevoSaldo;
+    renderHeader();
+    salaActual = res.salaId;
+    preguntas = res.preguntas;
+    idxPreg = 0;
+    respuestas = [];
+    document.getElementById("lobby").classList.add("hidden");
+    document.getElementById("arena").classList.remove("hidden");
+    iniciarReloj();
+    mostrarPregunta();
+  }
+
+  function iniciarReloj() {
+    startTime = Date.now();
+    timerInt = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const left = Math.max(0, 60000 - elapsed);
+      document.getElementById("qTimer").innerText = (left / 1000).toFixed(1) + "s";
+      document.getElementById("timerFill").style.width = ((left / 60000) * 100) + "%";
+      if (left <= 0) terminarCombate();
+    }, 100);
+  }
+
+  function mostrarPregunta() {
+    if (idxPreg >= preguntas.length) return terminarCombate();
+    const p = preguntas[idxPreg];
+    document.getElementById("qCat").innerText = `${p.cat} (${idxPreg + 1}/${preguntas.length})`;
+    document.getElementById("qTexto").innerText = p.texto;
+    const ops = [["A", p.opA], ["B", p.opB], ["C", p.opC], ["D", p.opD]];
+    document.getElementById("qOpciones").innerHTML = ops.map(o =>
+      `<button class="btn-opt" onclick="responder('${p.id}','${o[0]}')"><b>${o[0]})</b> ${o[1]}</button>`
+    ).join("");
+  }
+
+  function responder(id, letra) {
+    tg.HapticFeedback?.impactOccurred("light");
+    respuestas.push({ id, resp: letra });
+    idxPreg++;
+    mostrarPregunta();
+  }
+
+  async function terminarCombate() {
+    clearInterval(timerInt);
+    const tiempoTotal = Date.now() - startTime;
+    document.getElementById("arena").classList.add("hidden");
+    document.getElementById("resultado").classList.remove("hidden");
+    document.getElementById("resTitulo").innerText = "EVALUANDO RESULTADOS...";
+    document.getElementById("resDetalle").innerText = "";
+
+    const res = await apiCall({
+      action: "finalizarPartida",
+      tgId: userState.id,
+      salaId: salaActual,
+      respuestas,
+      tiempoMs: tiempoTotal
+    });
+
+    if (res.estado === "CERRADA") {
+      document.getElementById("resTitulo").innerText = res.eresGanador ? "🏆 ¡VICTORIA!" : "⚔️ COMBATE FINALIZADO";
+      document.getElementById("resDetalle").innerHTML = `Aciertos: <b>${res.aciertos}/5</b><br>Ganador: <b>${res.ganadorAlias}</b><br>Premio del pozo: <b>$${res.premio}</b>`;
+      if (res.eresGanador) {
+        userState.saldo += res.premio;
+        renderHeader();
+      }
+    } else {
+      document.getElementById("resTitulo").innerText = "⏳ EN ESPERA DE RIVAL";
+      document.getElementById("resDetalle").innerHTML = `Lograste <b>${res.aciertos}/5</b> aciertos en ${(tiempoTotal/1000).toFixed(1)}s.<br>Faltan <b>${res.faltan}</b> jugador(es) para cerrar la sala ${salaActual}. Te avisaremos por Telegram al cerrar.`;
+    }
+  }
+
+  function volverLobby() {
+    document.getElementById("resultado").classList.add("hidden");
+    document.getElementById("lobby").classList.remove("hidden");
+    document.getElementById("lobbyMsg").innerText = "";
+  }
+
+  async function enviarMovimiento(tipo) {
+    const isRec = tipo === "RECARGA";
+    const metodo = document.getElementById(isRec ? "recMetodo" : "retMetodo").value;
+    const monto = document.getElementById(isRec ? "recMonto" : "retMonto").value;
+    const referencia = document.getElementById(isRec ? "recRef" : "retDatos").value;
+    const msgEl = document.getElementById(isRec ? "recMsg" : "retMsg");
+
+    msgEl.innerText = "Procesando...";
+    const res = await apiCall({ action: "solicitarMovimiento", tgId: userState.id, tipo, monto, metodo, referencia });
+    if (res.error) { msgEl.innerText = "⚠️ " + res.error; return; }
+    msgEl.innerText = `✅ Registrado (${res.txId}). Pendiente de validación.`;
+    if (!isRec) { userState.saldo -= Number(monto); renderHeader(); }
+  }
+
+  async function guardarPromo() {
+    const promocion = document.getElementById("inputPromo").value.trim();
+    if (!promocion) return;
+    await apiCall({ action: "actualizarPromocion", tgId: userState.id, promocion });
+    userState.promocion = promocion;
+    renderHeader();
+    tg.showAlert("Promoción actualizada.");
+  }
+</script>
+</body>
+</html>
