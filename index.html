@@ -108,6 +108,24 @@
       <button class="btn-primary" onclick="enviarMovimiento('RETIRO')">SOLICITAR RETIRO</button>
       <div id="retMsg" class="status-msg"></div>
     </div>
+    <div class="card">
+      <h2>🤝 Invita y Gana (5% por jugada)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">Comparte tu enlace. Ganas el <b>5%</b> automático cada vez que tus invitados jueguen.</p>
+      <div class="grid-2" style="margin-bottom:10px; text-align:center;">
+        <div style="background:#101611; padding:8px; border-radius:8px; border:1px solid #2b382d;">
+          <small style="color:var(--muted);">Reclutados</small>
+          <div id="uRefs" style="font-size:18px; font-weight:700; color:var(--gold);">0</div>
+        </div>
+        <div style="background:#101611; padding:8px; border-radius:8px; border:1px solid #2b382d;">
+          <small style="color:var(--muted);">Ganado</small>
+          <div id="uGanadoRefs" style="font-size:18px; font-weight:700; color:var(--gold);">$0.00</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="btn-chip" onclick="copiarReferido()">📋 Copiar Enlace</button>
+        <button class="btn-primary" onclick="compartirReferido()">📤 Enviar por Telegram</button>
+      </div>
+    </div>
   </div>
   <!-- VISTA 3: RANKING -->
   <div id="view-rank" class="hidden">
@@ -166,6 +184,21 @@
     document.getElementById("uAlias").innerText = "🎖️ " + userState.alias;
     document.getElementById("uPromo").innerText = "Promoción: " + userState.promocion;
     document.getElementById("uSaldo").innerText = "$" + Number(userState.saldo).toFixed(2);
+    if (document.getElementById("uRefs")) {
+      document.getElementById("uRefs").innerText = userState.totalRefs || 0;
+      document.getElementById("uGanadoRefs").innerText = "$" + Number(userState.ganadoRefs || 0).toFixed(2);
+    }
+  }
+
+  function copiarReferido() {
+    navigator.clipboard.writeText(userState.linkRef);
+    tg.showAlert("Enlace de referido copiado.");
+  }
+
+  function compartirReferido() {
+    const texto = encodeURIComponent("⚔️ Te reto a un Duelo de Conocimiento Militar en Telegram (60s) con premios en USDT. Entra con mi enlace:");
+    const url = encodeURIComponent(userState.linkRef);
+    tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${texto}`);
   }
 
   function renderRanking(list) {
