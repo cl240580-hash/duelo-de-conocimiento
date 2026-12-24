@@ -59,9 +59,9 @@
 
       <h3>Monto de Apuesta</h3>
       <div class="grid-3" style="margin-bottom:14px;">
-        <button class="btn-chip active" id="a-1" onclick="setApuesta(1)">$1</button>
-        <button class="btn-chip" id="a-2" onclick="setApuesta(2)">$2</button>
-        <button class="btn-chip" id="a-5" onclick="setApuesta(5)">$5</button>
+        <button class="btn-chip active" id="a-025" onclick="setApuesta(0.25)">$0.25</button>
+        <button class="btn-chip" id="a-050" onclick="setApuesta(0.5)">$0.50</button>
+        <button class="btn-chip" id="a-1" onclick="setApuesta(1)">$1.00</button>
       </div>
 
       <button class="btn-primary" id="btnIniciar" onclick="iniciarBatalla()">INICIAR COMBATE (60s)</button>
@@ -103,7 +103,7 @@
 
     <div class="card">
       <h2>🏦 Retirar Ganancias (USDT)</h2>
-      <input type="number" id="retMonto" step="0.01" placeholder="Monto a retirar en USDT">
+      <input type="number" id="retMonto" step="0.01" placeholder="Monto a retirar en USDT (mín. $2)">
       <input type="text" id="retDatos" placeholder="Tu Binance Pay ID o correo de Binance">
       <button class="btn-primary" onclick="enviarMovimiento('RETIRO')">SOLICITAR RETIRO</button>
       <div id="retMsg" class="status-msg"></div>
@@ -138,7 +138,7 @@
 
   const tgUser = tg.initDataUnsafe?.user || { id: "999999", first_name: "Piloto_Test" };
   let userState = { id: String(tgUser.id), saldo: 0 };
-  let modoSel = "1v1", apuestaSel = 1;
+  let modoSel = "1v1", apuestaSel = 0.25;
   let salaActual = "", preguntas = [], idxPreg = 0, respuestas = [];
   let startTime = 0, timerInt = null;
 
@@ -190,7 +190,10 @@
 
   function setApuesta(a) {
     apuestaSel = a;
-    [1, 2, 5].forEach(v => document.getElementById("a-" + v).classList.toggle("active", v === a));
+    const mapa = { 0.25: "a-025", 0.5: "a-050", 1: "a-1" };
+    Object.entries(mapa).forEach(([val, id]) => {
+      document.getElementById(id).classList.toggle("active", Number(val) === a);
+    });
   }
 
   async function iniciarBatalla() {
