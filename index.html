@@ -2,163 +2,576 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Duelo de Jinetas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Duelo de Conocimiento</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f1410;
-      --card: #1a221c;
-      --olive: #4b6043;
-      --gold: #d4af37;
-      --text: #eef2ee;
-      --muted: #93a396;
+      --bg: #0f172a;
+      --bg-grad: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 65%);
+      --card: #1e293b;
+      --card-soft: #162033;
+      --border: #334155;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 14px 14px 80px; background: var(--bg); color: var(--text); }
-    .header { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 12px 14px; border-radius: 12px; border: 1px solid #2b382d; margin-bottom: 14px; }
-    .badge { background: rgba(212,175,55,0.15); color: var(--gold); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 16px; border: 1px solid var(--gold); }
-    .card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid #2b382d; margin-bottom: 12px; }
-    h2, h3 { margin: 0 0 10px; color: var(--gold); font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 86px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Cabecera alegórica */
+    .hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f2922 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-img {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .hero-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    /* Perfil y Saldo */
+    .header-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .user-alias { font-size: 16px; font-weight: 700; color: var(--text); }
+    .user-unit { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .saldo-pill {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 17px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.15s; }
-    .btn-primary { background: var(--gold); color: #0f1410; }
-    .btn-opt { background: #243027; color: var(--text); border: 1px solid #354739; text-align: left; margin-bottom: 8px; }
-    .btn-opt.active, .btn-chip.active { background: var(--olive); border-color: var(--gold); color: #fff; }
-    .btn-chip { background: #243027; color: var(--text); border: 1px solid #354739; padding: 10px; }
-    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #354739; background: #101611; color: var(--text); margin-bottom: 10px; }
-    .timer-bar { height: 8px; background: #243027; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
-    .timer-fill { height: 100%; background: var(--gold); width: 100%; transition: width 0.1s linear; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131a15; display: flex; border-top: 1px solid #2b382d; padding: 8px; gap: 6px; }
-    .nav button { background: transparent; color: var(--muted); padding: 8px; font-size: 12px; }
-    .nav button.active { color: var(--gold); background: #1d2720; }
-    .hidden { display: none; }
-    .rank-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #263329; font-size: 14px; }
-    .status-msg { font-size: 13px; color: var(--gold); margin-top: 8px; text-align: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .btn-chip {
+      background: var(--card-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-chip small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+
+    .btn-chip.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .btn-chip.active small { color: #a7f3d0; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    input {
+      width: 100%;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    /* Combate: Alta legibilidad */
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .badge-cat {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    .timer-box {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.1s linear;
+    }
+
+    .q-text {
+      font-size: 19.5px;
+      font-weight: 700;
+      line-height: 1.42;
+      color: #ffffff;
+      margin-bottom: 18px;
+      background: #131f33;
+      padding: 16px;
+      border-radius: 14px;
+      border-left: 4px solid var(--gold);
+    }
+
+    .opt-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: #24344d;
+      color: #ffffff;
+      border: 1.5px solid #3b4f6e;
+      border-radius: 14px;
+      padding: 14px 14px;
+      margin-bottom: 11px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.98);
+      background: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .opt-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Ranking */
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .rank-pos {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      width: 30px;
+    }
+
+    .rank-wins {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    /* Binance Box */
+    .binance-box {
+      background: #131f33;
+      border: 1.5px dashed var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .pay-id {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin: 6px 0 10px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: #fde68a;
+      line-height: 1.4;
+    }
+
+    /* Navegación Inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px;
+      gap: 6px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--gold);
+    }
+
+    /* Modal Tarjeta Compartible */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .modal-box img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
+  <!-- CABECERA ALEGÓRICA -->
+  <div class="hero-banner">
+    <img id="heroLogo" class="hero-img" src="escudo.jpg" alt="Duelo de Conocimiento"
+         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23132030%22 stroke=%22%23fbbf24%22 stroke-width=%225%22/><text x=%2250%22 y=%2262%22 font-size=%2242%22 text-anchor=%22middle%22>⚔️</text></svg>'">
     <div>
-      <div id="uAlias" style="font-weight:700; font-size:15px;">Cargando...</div>
-      <div id="uPromo" style="font-size:12px; color:var(--muted);">Promoción: --</div>
+      <h1 class="hero-title">Duelo de Conocimiento</h1>
+      <p class="hero-sub">Scientia Militaris • Cultura Militar, Leyes e Historia</p>
     </div>
-    <div class="badge" id="uSaldo">$0.00</div>
+  </div>
+
+  <!-- PERFIL Y SALDO -->
+  <div class="header-card">
+    <div>
+      <div id="uAlias" class="user-alias">🎖️ Cargando...</div>
+      <div id="uUnidad" class="user-unit">Unidad / Componente: Sin asignar</div>
+    </div>
+    <div id="uSaldo" class="saldo-pill">$0.00</div>
   </div>
 
   <!-- VISTA 1: BATALLA -->
-  <div id="view-play">
+  <div id="view-battle">
     <div id="lobby" class="card">
-      <h2>⚔️ Selecciona tu Misión</h2>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <button class="btn-chip active" id="m-1v1" onclick="setModo('1v1')">DUELO 1 vs 1<br><small>Pozo 2x (85%)</small></button>
-        <button class="btn-chip" id="m-10P" onclick="setModo('10P')">SALA 10 JUG.<br><small>Pozo 10x (85%)</small></button>
+      <h2>⚔️ Selecciona tu Combate</h2>
+
+      <h3>Modo de Juego</h3>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <button class="btn-chip active" id="m-1v1" onclick="setModo('1v1')">
+          DUELO 1 vs 1
+          <small>Premio 85% del pozo</small>
+        </button>
+        <button class="btn-chip" id="m-10" onclick="setModo('10jug')">
+          SALA 10 JUG.
+          <small>Gana hasta x8.5</small>
+        </button>
       </div>
 
-      <h3>Monto de Apuesta</h3>
-      <div class="grid-3" style="margin-bottom:14px;">
+      <h3>Monto de Entrada (USDT)</h3>
+      <div class="grid-3" style="margin-bottom:16px;">
         <button class="btn-chip active" id="a-025" onclick="setApuesta(0.25)">$0.25</button>
         <button class="btn-chip" id="a-050" onclick="setApuesta(0.5)">$0.50</button>
         <button class="btn-chip" id="a-1" onclick="setApuesta(1)">$1.00</button>
       </div>
 
-      <button class="btn-primary" id="btnIniciar" onclick="iniciarBatalla()">INICIAR COMBATE (60s)</button>
+      <button id="btnStart" class="btn-primary" onclick="iniciarCombate()">⚔️ Iniciar Combate (60s)</button>
       <div id="lobbyMsg" class="status-msg"></div>
     </div>
 
-    <div id="arena" class="card hidden">
-      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
-        <span id="qCat" style="color:var(--gold); font-weight:700;">DOCTRINA</span>
-        <span id="qTimer">60.0s</span>
+    <!-- PANTALLA DE PREGUNTAS -->
+    <div id="quiz-box" class="card hidden">
+      <div class="quiz-top">
+        <span id="qCat" class="badge-cat">Categoría</span>
+        <span id="qNum" style="color:var(--muted);">1 / 5</span>
+        <span id="qTimer" class="timer-box">60.0s</span>
       </div>
-      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <div id="qTexto" style="font-size:16px; font-weight:600; margin-bottom:14px; line-height:1.4;"></div>
-      <div id="qOpciones"></div>
+      <div class="timer-bar-bg">
+        <div id="timerFill" class="timer-bar-fill"></div>
+      </div>
+
+      <div id="qText" class="q-text">Cargando pregunta...</div>
+      <div id="qOpts"></div>
     </div>
 
-    <div id="resultado" class="card hidden" style="text-align:center;">
-      <h2 id="resTitulo">RESULTADO</h2>
-      <p id="resDetalle" style="font-size:15px; line-height:1.5;"></p>
-      <button class="btn-primary" onclick="volverLobby()">NUEVA PARTIDA</button>
+    <!-- PANTALLA DE RESULTADO -->
+    <div id="result-box" class="card hidden" style="text-align:center;">
+      <h2 id="resTitulo" style="font-size:20px;">📊 Resultado del Duelo</h2>
+      <p id="resDetalle" style="font-size:15.5px; line-height:1.5; color:#e2e8f0;"></p>
+      <div class="grid-2" style="margin-top:14px;">
+        <button class="btn-secondary" onclick="generarTarjetaResultado()">📸 Compartir Imagen</button>
+        <button class="btn-primary" onclick="volverLobby()">⚔️ Nuevo Duelo</button>
+      </div>
     </div>
   </div>
 
   <!-- VISTA 2: BILLETERA -->
   <div id="view-wallet" class="hidden">
     <div class="card">
-      <h2>💳 Recargar con Binance Pay (USDT)</h2>
-      <div style="background:#101611; border:1px dashed var(--gold); border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
-        <div style="font-size:12px; color:var(--muted);">Envía USDT (sin comisión) a este Binance Pay ID:</div>
-        <div id="binancePayId" style="font-size:20px; font-weight:800; color:var(--gold); margin:6px 0; letter-spacing:1px;">38929470</div>
-        <button class="btn-chip" style="padding:6px 12px; width:auto; font-size:12px;" onclick="copiarBinance()">📋 Copiar Pay ID</button>
+      <h2>💳 Recargar con Binance Pay</h2>
+      <div class="binance-box">
+        <div style="font-size:13px; color:#cbd5e1;">Envía USDT (sin comisión) a este Binance Pay ID:</div>
+        <div class="pay-id">38929470</div>
+        <button class="btn-chip" style="padding:8px 16px;" onclick="copiarPayId()">📋 Copiar Pay ID</button>
       </div>
-
-      <input type="number" id="recMonto" step="0.01" placeholder="Monto exacto enviado en USDT (ej. 5)">
-      <input type="text" id="recRef" placeholder="Tu nombre exacto en Binance (ej. Jose Pérez o JOR232WE)">
-      <button class="btn-primary" id="btnRecarga" onclick="enviarMovimiento('RECARGA')">VALIDAR Y ABONAR AL INSTANTE</button>
+      <input type="number" id="recMonto" step="0.01" placeholder="Monto enviado en USDT (ej. 5)">
+      <input type="text" id="recRef" placeholder="Tu nombre exacto en Binance (ej. Cesar Carrizalez)">
+      <button id="btnRec" class="btn-primary" onclick="enviarMovimiento('RECARGA')">Validar y Abonar al Instante</button>
       <div id="recMsg" class="status-msg"></div>
     </div>
 
     <div class="card">
       <h2>🏦 Retirar Ganancias (USDT)</h2>
       <input type="number" id="retMonto" step="0.01" placeholder="Monto a retirar en USDT (mín. $2)">
-      <input type="text" id="retDatos" placeholder="Tu Binance Pay ID o correo de Binance">
-      <button class="btn-primary" onclick="enviarMovimiento('RETIRO')">SOLICITAR RETIRO</button>
+      <input type="text" id="retRef" placeholder="Tu Binance Pay ID o correo de Binance">
+      <button id="btnRet" class="btn-secondary" onclick="enviarMovimiento('RETIRO')">Solicitar Retiro</button>
       <div id="retMsg" class="status-msg"></div>
     </div>
+
     <div class="card">
       <h2>🤝 Invita y Gana (5% por jugada)</h2>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">Comparte tu enlace. Ganas el <b>5%</b> automático cada vez que tus invitados jueguen.</p>
-      <div class="grid-2" style="margin-bottom:10px; text-align:center;">
-        <div style="background:#101611; padding:8px; border-radius:8px; border:1px solid #2b382d;">
-          <small style="color:var(--muted);">Reclutados</small>
-          <div id="uRefs" style="font-size:18px; font-weight:700; color:var(--gold);">0</div>
+      <p style="font-size:13.5px; color:var(--muted); margin-top:0;">Comparte tu enlace. Recibes el <b>5%</b> automático cada vez que tus invitados jueguen.</p>
+      <div class="grid-2" style="margin-bottom:12px; text-align:center;">
+        <div style="background:var(--card-soft); padding:10px; border-radius:10px; border:1px solid var(--border);">
+          <small style="color:var(--muted);">Invitados</small>
+          <div id="uRefs" style="font-size:20px; font-weight:800; color:var(--gold);">0</div>
         </div>
-        <div style="background:#101611; padding:8px; border-radius:8px; border:1px solid #2b382d;">
+        <div style="background:var(--card-soft); padding:10px; border-radius:10px; border:1px solid var(--border);">
           <small style="color:var(--muted);">Ganado</small>
-          <div id="uGanadoRefs" style="font-size:18px; font-weight:700; color:var(--gold);">$0.00</div>
+          <div id="uGanadoRefs" style="font-size:20px; font-weight:800; color:var(--accent);">$0.00</div>
         </div>
       </div>
       <div class="grid-2">
         <button class="btn-chip" onclick="copiarReferido()">📋 Copiar Enlace</button>
-        <button class="btn-primary" onclick="compartirReferido()">📤 Enviar por Telegram</button>
+        <button class="btn-primary" onclick="compartirReferido()">📤 Invitar</button>
       </div>
     </div>
   </div>
-  <!-- VISTA 3: RANKING -->
+
+  <!-- VISTA 3: TOP DE CONOCEDORES -->
   <div id="view-rank" class="hidden">
     <div class="card">
-      <h2>🏆 Top Oficiales y Promociones</h2>
+      <h2>🏆 Top de Conocedores</h2>
       <div id="rankList"></div>
+      <button class="btn-secondary" style="margin-top:10px;" onclick="generarTarjetaRanking()">📸 Compartir Clasificación</button>
     </div>
+
     <div class="card">
-      <h3>Tu Promoción / Unidad</h3>
-      <input type="text" id="inputPromo" placeholder="Ej. Promoción 2003 / 6to Cuerpo">
-      <button class="btn-primary" onclick="guardarPromo()">GUARDAR PROMOCIÓN</button>
+      <h2>🪪 Tu Unidad o Componente</h2>
+      <input type="text" id="inputUnidad" placeholder="Ej. Ejército / Cadete / Batallón / Tropa">
+      <button class="btn-primary" onclick="guardarUnidad()">Guardar Identificación</button>
     </div>
   </div>
 
-  <div class="nav">
-    <button class="active" id="nav-play" onclick="tab('play')">⚔️ Batalla</button>
-    <button id="nav-wallet" onclick="tab('wallet')">💰 Billetera</button>
-    <button id="nav-rank" onclick="tab('rank')">🏆 Ranking</button>
+  <!-- MODAL PARA COMPARTIR TARJETA -->
+  <div id="shareModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom:10px;">📸 Tarjeta Lista para Redes</h2>
+      <img id="sharePreview" alt="Tarjeta de resultado">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn-secondary" onclick="compartirImagenNativa()">📤 Compartir</button>
+        <button class="btn-primary" onclick="descargarImagen()">⬇️ Guardar</button>
+      </div>
+      <button class="btn-chip" style="width:100%;" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <canvas id="shareCanvas" width="900" height="1050" class="hidden"></canvas>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-battle" onclick="showTab('battle')">⚔️ Batalla</button>
+    <button class="nav-btn" id="nav-wallet" onclick="showTab('wallet')">💰 Billetera</button>
+    <button class="nav-btn" id="nav-rank" onclick="showTab('rank')">🏆 Top</button>
   </div>
 
 <script>
-  // PEGA AQUÍ LA URL /exec DE TU GOOGLE APPS SCRIPT
-  const API_URL = "https://script.google.com/macros/s/AKfycbxGQSK06I5HEkl4wIlWl43Ne4UmKFCupBnbzPyQm3qonLeP5e0jjQgdjkA43-y583ZFhQ/exec";
+  // ⚠️ REEMPLAZA CON TU URL DE APPS SCRIPT (terminada en /exec)
+  const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
 
   const tg = window.Telegram.WebApp;
   tg.ready();
   tg.expand();
 
-  const tgUser = tg.initDataUnsafe?.user || { id: "999999", first_name: "Piloto_Test" };
-  let userState = { id: String(tgUser.id), saldo: 0 };
+  const tgUser = tg.initDataUnsafe.user || { id: "999999", first_name: "Invitado" };
+  let userState = { id: String(tgUser.id), alias: tgUser.first_name, unidad: "Sin asignar", saldo: 0, victorias: 0, ranking: [], linkRef: "" };
   let modoSel = "1v1", apuestaSel = 0.25;
-  let salaActual = "", preguntas = [], idxPreg = 0, respuestas = [];
-  let startTime = 0, timerInt = null;
+  let salaActual = "", preguntas = [], idxPreg = 0, respuestas = [], inicioMs = 0, timerInt = null;
+  let ultimoResultado = null;
+  let ultimoDataUrl = "";
 
   async function apiCall(payload) {
     const res = await fetch(API_URL, {
@@ -169,25 +582,251 @@
     return await res.json();
   }
 
-  window.onload = async () => {
+  async function cargarUsuario() {
     try {
-      const u = await apiCall({ action: "initUser", tgUser });
-      userState = u;
-      renderHeader();
-      renderRanking(u.ranking);
+      const data = await apiCall({ action: "initUser", tgUser });
+      if (data && !data.error) {
+        userState = data;
+        renderHeader();
+        renderRanking();
+      }
     } catch (e) {
-      document.getElementById("uAlias").innerText = "Error de conexión";
+      document.getElementById("lobbyMsg").innerText = "Error de conexión con el servidor.";
     }
-  };
+  }
 
   function renderHeader() {
     document.getElementById("uAlias").innerText = "🎖️ " + userState.alias;
-    document.getElementById("uPromo").innerText = "Promoción: " + userState.promocion;
-    document.getElementById("uSaldo").innerText = "$" + Number(userState.saldo).toFixed(2);
-    if (document.getElementById("uRefs")) {
-      document.getElementById("uRefs").innerText = userState.totalRefs || 0;
-      document.getElementById("uGanadoRefs").innerText = "$" + Number(userState.ganadoRefs || 0).toFixed(2);
+    document.getElementById("uUnidad").innerText = "Unidad / Componente: " + (userState.unidad || "Sin asignar");
+    document.getElementById("uSaldo").innerText = "$" + Number(userState.saldo || 0).toFixed(2);
+    document.getElementById("uRefs").innerText = userState.totalRefs || 0;
+    document.getElementById("uGanadoRefs").innerText = "$" + Number(userState.ganadoRefs || 0).toFixed(2);
+  }
+
+  function renderRanking() {
+    const list = document.getElementById("rankList");
+    const arr = userState.ranking || [];
+    if (!arr.length) {
+      list.innerHTML = `<p style="color:var(--muted); text-align:center;">Aún no hay victorias registradas.</p>`;
+      return;
     }
+    const medallas = ["🥇", "🥈", "🥉"];
+    list.innerHTML = arr.map((r, i) => `
+      <div class="rank-item">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="rank-pos">${medallas[i] || (i + 1) + "."}</div>
+          <div>
+            <div style="font-weight:700; font-size:15px;">${r.alias}</div>
+            <div style="font-size:12px; color:var(--muted);">${r.unidad || "Sin asignar"}</div>
+          </div>
+        </div>
+        <div class="rank-wins">${r.victorias} 🏆</div>
+      </div>
+    `).join("");
+  }
+
+  function showTab(tab) {
+    ["battle", "wallet", "rank"].forEach(t => {
+      document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+      document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+    });
+    if (tab === "rank") cargarUsuario();
+  }
+
+  function setModo(m) {
+    modoSel = m;
+    document.getElementById("m-1v1").classList.toggle("active", m === "1v1");
+    document.getElementById("m-10").classList.toggle("active", m === "10jug");
+  }
+
+  function setApuesta(a) {
+    apuestaSel = a;
+    const mapa = { 0.25: "a-025", 0.5: "a-050", 1: "a-1" };
+    Object.entries(mapa).forEach(([val, id]) => {
+      document.getElementById(id).classList.toggle("active", Number(val) === a);
+    });
+  }
+
+  async function iniciarCombate() {
+    const btn = document.getElementById("btnStart");
+    const msg = document.getElementById("lobbyMsg");
+    btn.disabled = true;
+    msg.innerText = "⏳ Buscando sala y preparando preguntas...";
+
+    try {
+      const res = await apiCall({ action: "unirseAPartida", tgId: userState.id, modo: modoSel, apuesta: apuestaSel });
+      if (res.error) {
+        msg.innerText = "⚠️ " + res.error;
+        btn.disabled = false;
+        return;
+      }
+
+      userState.saldo = res.nuevoSaldo;
+      renderHeader();
+      salaActual = res.salaId;
+      preguntas = res.preguntas;
+      idxPreg = 0;
+      respuestas = [];
+      inicioMs = Date.now();
+
+      document.getElementById("lobby").classList.add("hidden");
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("quiz-box").classList.remove("hidden");
+      msg.innerText = "";
+
+      mostrarPregunta();
+      iniciarReloj();
+    } catch (e) {
+      msg.innerText = "⚠️ Error de red. Intenta nuevamente.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function iniciarReloj() {
+    clearInterval(timerInt);
+    timerInt = setInterval(() => {
+      const transcurrido = Date.now() - inicioMs;
+      const restante = Math.max(0, 60000 - transcurrido);
+      document.getElementById("qTimer").innerText = (restante / 1000).toFixed(1) + "s";
+      document.getElementById("timerFill").style.width = ((restante / 60000) * 100) + "%";
+      if (restante <= 0) {
+        clearInterval(timerInt);
+        terminarCombate();
+      }
+    }, 100);
+  }
+
+  function mostrarPregunta() {
+    const p = preguntas[idxPreg];
+    document.getElementById("qCat").innerText = p.cat;
+    document.getElementById("qNum").innerText = `${idxPreg + 1} / ${preguntas.length}`;
+    document.getElementById("qText").innerText = p.texto;
+
+    const opciones = [
+      { l: "A", t: p.opA },
+      { l: "B", t: p.opB },
+      { l: "C", t: p.opC },
+      { l: "D", t: p.opD }
+    ];
+
+    document.getElementById("qOpts").innerHTML = opciones.map(o => `
+      <button class="opt-btn" onclick="responder('${o.l}')">
+        <span class="opt-letter">${o.l}</span>
+        <span>${o.t}</span>
+      </button>
+    `).join("");
+  }
+
+  function responder(letra) {
+    respuestas.push({ id: preguntas[idxPreg].id, resp: letra });
+    idxPreg++;
+    if (idxPreg < preguntas.length) {
+      mostrarPregunta();
+    } else {
+      clearInterval(timerInt);
+      terminarCombate();
+    }
+  }
+
+  async function terminarCombate() {
+    const tiempoMs = Math.min(Date.now() - inicioMs, 60000);
+    document.getElementById("quiz-box").classList.add("hidden");
+    document.getElementById("result-box").classList.remove("hidden");
+    document.getElementById("resTitulo").innerText = "⏳ Calculando resultado...";
+    document.getElementById("resDetalle").innerText = "Enviando tus respuestas al puesto de comando...";
+
+    try {
+      const res = await apiCall({
+        action: "finalizarPartida",
+        tgId: userState.id,
+        salaId: salaActual,
+        respuestas,
+        tiempoMs
+      });
+
+      const segs = (tiempoMs / 1000).toFixed(1);
+      ultimoResultado = { ...res, tiempoSegs: segs, salaId: salaActual };
+
+      if (res.estado === "CERRADA") {
+        if (res.eresGanador) {
+          document.getElementById("resTitulo").innerText = "🏆 ¡VICTORIA EN COMBATE!";
+          document.getElementById("resDetalle").innerHTML =
+            `Acertaste <b>${res.aciertos}/5</b> en <b>${segs}s</b>.<br>Ganaste <b>+$${Number(res.premio).toFixed(2)} USDT</b> acreditados a tu saldo.`;
+        } else {
+          document.getElementById("resTitulo").innerText = "⚔️ DUELO FINALIZADO";
+          document.getElementById("resDetalle").innerHTML =
+            `Tus aciertos: <b>${res.aciertos}/5</b> en <b>${segs}s</b>.<br>Ganador de la sala: <b>${res.ganadorAlias}</b> (${res.ganadorAciertos}/5).<br>¡Pide tu revancha ahora!`;
+        }
+        cargarUsuario();
+      } else {
+        document.getElementById("resTitulo").innerText = "✅ COMBATE COMPLETADO";
+        document.getElementById("resDetalle").innerHTML =
+          `Lograste <b>${res.aciertos}/5</b> aciertos en <b>${segs}s</b>.<br>Esperando a ${res.faltan} rival(es) en sala <b>${salaActual}</b>. Te avisaremos el resultado por Telegram.`;
+      }
+    } catch (e) {
+      document.getElementById("resTitulo").innerText = "⚠️ Error de conexión";
+      document.getElementById("resDetalle").innerText = "No se pudo confirmar el resultado. Verifica tu conexión.";
+    }
+  }
+
+  function volverLobby() {
+    document.getElementById("result-box").classList.add("hidden");
+    document.getElementById("lobby").classList.remove("hidden");
+    cargarUsuario();
+  }
+
+  // ================= BILLETERA Y REFERIDOS =================
+  async function enviarMovimiento(tipo) {
+    const isRec = tipo === "RECARGA";
+    const monto = document.getElementById(isRec ? "recMonto" : "retMonto").value;
+    const ref = document.getElementById(isRec ? "recRef" : "retRef").value;
+    const msg = document.getElementById(isRec ? "recMsg" : "retMsg");
+    const btn = document.getElementById(isRec ? "btnRec" : "btnRet");
+
+    btn.disabled = true;
+    msg.innerText = "⏳ Procesando...";
+
+    try {
+      const res = await apiCall({
+        action: "solicitarMovimiento",
+        tgId: userState.id,
+        tipo,
+        monto,
+        metodo: "Binance Pay",
+        referencia: ref
+      });
+
+      if (res.error) {
+        msg.innerText = "⚠️ " + res.error;
+      } else {
+        userState.saldo = res.nuevoSaldo;
+        renderHeader();
+        msg.innerText = isRec
+          ? `✅ ¡Recarga acreditada! Nuevo saldo: $${Number(res.nuevoSaldo).toFixed(2)} USDT.`
+          : `✅ Retiro solicitado (ID: ${res.txId}). Se procesará en breve.`;
+        document.getElementById(isRec ? "recMonto" : "retMonto").value = "";
+        document.getElementById(isRec ? "recRef" : "retRef").value = "";
+      }
+    } catch (e) {
+      msg.innerText = "⚠️ Error de red al procesar la solicitud.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function guardarUnidad() {
+    const val = document.getElementById("inputUnidad").value.trim();
+    if (!val) return;
+    await apiCall({ action: "actualizarUnidad", tgId: userState.id, unidad: val });
+    userState.unidad = val;
+    renderHeader();
+    tg.showAlert("Identificación actualizada.");
+  }
+
+  function copiarPayId() {
+    navigator.clipboard.writeText("38929470");
+    tg.showAlert("Binance Pay ID copiado: 38929470");
   }
 
   function copiarReferido() {
@@ -201,159 +840,166 @@
     tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${texto}`);
   }
 
-  function renderRanking(list) {
-    const html = (list || []).map((r, i) =>
-      `<div class="rank-row"><span>#${i+1} ${r.alias} <small style="color:var(--muted)">(${r.promocion})</small></span><b>${r.victorias} 🏆</b></div>`
-    ).join("");
-    document.getElementById("rankList").innerHTML = html || "<small>Sin registros aún.</small>";
+  // ================= GENERADOR DE TARJETA COMPARTIBLE (CANVAS) =================
+  function dibujarBaseTarjeta(ctx, W, H, subtitulo) {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#1e3a5f");
+    grad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Marco dorado
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+
+    // Encabezado
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 46px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("DUELO DE CONOCIMIENTO", W / 2, 125);
+
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText(subtitulo, W / 2, 170);
+
+    // Pie de página
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("Juega en Telegram: @conocimientomilitar_game_bot", W / 2, H - 62);
   }
 
-  function tab(name) {
-    ["play", "wallet", "rank"].forEach(v => {
-      document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
-      document.getElementById("nav-" + v).classList.toggle("active", v === name);
-    });
-  }
+  function generarTarjetaResultado() {
+    if (!ultimoResultado) return;
+    const canvas = document.getElementById("shareCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
 
-  function setModo(m) {
-    modoSel = m;
-    document.getElementById("m-1v1").classList.toggle("active", m === "1v1");
-    document.getElementById("m-10P").classList.toggle("active", m === "10P");
-  }
+    dibujarBaseTarjeta(ctx, W, H, "RESULTADO DE COMBATE • 60 SEGUNDOS");
 
-  function setApuesta(a) {
-    apuestaSel = a;
-    const mapa = { 0.25: "a-025", 0.5: "a-050", 1: "a-1" };
-    Object.entries(mapa).forEach(([val, id]) => {
-      document.getElementById(id).classList.toggle("active", Number(val) === a);
-    });
-  }
+    // Bloque central
+    ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+    ctx.fillRect(75, 225, W - 150, 620);
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(75, 225, W - 150, 620);
 
-  async function iniciarBatalla() {
-    document.getElementById("btnIniciar").disabled = true;
-    document.getElementById("lobbyMsg").innerText = "Desplegando sala...";
-    const res = await apiCall({ action: "unirseAPartida", tgId: userState.id, modo: modoSel, apuesta: apuestaSel });
-    document.getElementById("btnIniciar").disabled = false;
+    const esVictoria = ultimoResultado.estado === "CERRADA" && ultimoResultado.eresGanador;
+    ctx.fillStyle = esVictoria ? "#fbbf24" : "#f8fafc";
+    ctx.font = "bold 54px sans-serif";
+    ctx.fillText(esVictoria ? "🏆 ¡VICTORIA!" : "⚔️ DESAFÍO CUMPLIDO", W / 2, 325);
 
-    if (res.error) {
-      document.getElementById("lobbyMsg").innerText = "⚠️ " + res.error;
-      return;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 40px sans-serif";
+    ctx.fillText(userState.alias, W / 2, 410);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "28px sans-serif";
+    ctx.fillText(userState.unidad || "FANB", W / 2, 455);
+
+    // Métricas
+    ctx.fillStyle = "#10b981";
+    ctx.font = "bold 88px sans-serif";
+    ctx.fillText(`${ultimoResultado.aciertos || 0} / 5`, W / 2, 585);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText(`Tiempo: ${ultimoResultado.tiempoSegs} segundos`, W / 2, 650);
+
+    if (esVictoria) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 42px sans-serif";
+      ctx.fillText(`Premio: +$${Number(ultimoResultado.premio).toFixed(2)} USDT`, W / 2, 740);
+    } else if (ultimoResultado.ganadorAlias) {
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "28px sans-serif";
+      ctx.fillText(`Ganador de sala: ${ultimoResultado.ganadorAlias}`, W / 2, 740);
     }
-    userState.saldo = res.nuevoSaldo;
-    renderHeader();
-    salaActual = res.salaId;
-    preguntas = res.preguntas;
-    idxPreg = 0;
-    respuestas = [];
-    document.getElementById("lobby").classList.add("hidden");
-    document.getElementById("arena").classList.remove("hidden");
-    iniciarReloj();
-    mostrarPregunta();
+
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("¿Crees que puedes superarme?", W / 2, 810);
+
+    mostrarModalTarjeta(canvas);
   }
 
-  function iniciarReloj() {
-    startTime = Date.now();
-    timerInt = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const left = Math.max(0, 60000 - elapsed);
-      document.getElementById("qTimer").innerText = (left / 1000).toFixed(1) + "s";
-      document.getElementById("timerFill").style.width = ((left / 60000) * 100) + "%";
-      if (left <= 0) terminarCombate();
-    }, 100);
-  }
+  function generarTarjetaRanking() {
+    const canvas = document.getElementById("shareCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
 
-  function mostrarPregunta() {
-    if (idxPreg >= preguntas.length) return terminarCombate();
-    const p = preguntas[idxPreg];
-    document.getElementById("qCat").innerText = `${p.cat} (${idxPreg + 1}/${preguntas.length})`;
-    document.getElementById("qTexto").innerText = p.texto;
-    const ops = [["A", p.opA], ["B", p.opB], ["C", p.opC], ["D", p.opD]];
-    document.getElementById("qOpciones").innerHTML = ops.map(o =>
-      `<button class="btn-opt" onclick="responder('${p.id}','${o[0]}')"><b>${o[0]})</b> ${o[1]}</button>`
-    ).join("");
-  }
+    dibujarBaseTarjeta(ctx, W, H, "🏆 TOP DE CONOCEDORES");
 
-  function responder(id, letra) {
-    tg.HapticFeedback?.impactOccurred("light");
-    respuestas.push({ id, resp: letra });
-    idxPreg++;
-    mostrarPregunta();
-  }
+    const top = (userState.ranking || []).slice(0, 6);
+    const medallas = ["🥇", "🥈", "🥉", "4.", "5.", "6."];
 
-  async function terminarCombate() {
-    clearInterval(timerInt);
-    const tiempoTotal = Date.now() - startTime;
-    document.getElementById("arena").classList.add("hidden");
-    document.getElementById("resultado").classList.remove("hidden");
-    document.getElementById("resTitulo").innerText = "EVALUANDO RESULTADOS...";
-    document.getElementById("resDetalle").innerText = "";
+    top.forEach((r, i) => {
+      const y = 240 + i * 110;
+      ctx.fillStyle = i === 0 ? "rgba(251, 191, 36, 0.18)" : "rgba(30, 41, 59, 0.9)";
+      ctx.fillRect(75, y, W - 150, 92);
+      ctx.strokeStyle = i === 0 ? "#fbbf24" : "#334155";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(75, y, W - 150, 92);
 
-    const res = await apiCall({
-      action: "finalizarPartida",
-      tgId: userState.id,
-      salaId: salaActual,
-      respuestas,
-      tiempoMs: tiempoTotal
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 38px sans-serif";
+      ctx.fillText(medallas[i], 105, y + 58);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText(String(r.alias).slice(0, 20), 180, y + 46);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "22px sans-serif";
+      ctx.fillText(String(r.unidad || "Sin asignar").slice(0, 28), 180, y + 76);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(`${r.victorias} 🏆`, W - 105, y + 58);
     });
 
-    if (res.estado === "CERRADA") {
-      document.getElementById("resTitulo").innerText = res.eresGanador ? "🏆 ¡VICTORIA!" : "⚔️ COMBATE FINALIZADO";
-      document.getElementById("resDetalle").innerHTML = `Aciertos: <b>${res.aciertos}/5</b><br>Ganador: <b>${res.ganadorAlias}</b><br>Premio del pozo: <b>$${res.premio}</b>`;
-      if (res.eresGanador) {
-        userState.saldo += res.premio;
-        renderHeader();
+    ctx.textAlign = "center";
+    mostrarModalTarjeta(canvas);
+  }
+
+  function mostrarModalTarjeta(canvas) {
+    ultimoDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("sharePreview").src = ultimoDataUrl;
+    document.getElementById("shareModal").classList.remove("hidden");
+  }
+
+  function cerrarModal() {
+    document.getElementById("shareModal").classList.add("hidden");
+  }
+
+  function descargarImagen() {
+    const a = document.createElement("a");
+    a.href = ultimoDataUrl;
+    a.download = "duelo-de-conocimiento.png";
+    a.click();
+  }
+
+  async function compartirImagenNativa() {
+    try {
+      const res = await fetch(ultimoDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], "duelo-de-conocimiento.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Duelo de Conocimiento",
+          text: "⚔️ Demuestra cuánto sabes en @conocimientomilitar_game_bot"
+        });
+        return;
       }
-    } else {
-      document.getElementById("resTitulo").innerText = "⏳ EN ESPERA DE RIVAL";
-      document.getElementById("resDetalle").innerHTML = `Lograste <b>${res.aciertos}/5</b> aciertos en ${(tiempoTotal/1000).toFixed(1)}s.<br>Faltan <b>${res.faltan}</b> jugador(es) para cerrar la sala ${salaActual}. Te avisaremos por Telegram al cerrar.`;
-    }
+    } catch (e) {}
+    descargarImagen();
+    tg.showAlert("Imagen guardada. Ya puedes compartirla en WhatsApp, Instagram o Telegram.");
   }
 
-  function volverLobby() {
-    document.getElementById("resultado").classList.add("hidden");
-    document.getElementById("lobby").classList.remove("hidden");
-    document.getElementById("lobbyMsg").innerText = "";
-  }
-
- function copiarBinance() {
-    const id = document.getElementById("binancePayId").innerText.trim();
-    navigator.clipboard.writeText(id);
-    tg.showAlert("Binance Pay ID copiado: " + id);
-  }
-
-  async function enviarMovimiento(tipo) {
-    const isRec = tipo === "RECARGA";
-    const monto = document.getElementById(isRec ? "recMonto" : "retMonto").value;
-    const referencia = document.getElementById(isRec ? "recRef" : "retDatos").value;
-    const msgEl = document.getElementById(isRec ? "recMsg" : "retMsg");
-
-    msgEl.innerText = isRec ? "Validando pago en Binance..." : "Procesando retiro...";
-    const res = await apiCall({ action: "solicitarMovimiento", tgId: userState.id, tipo, monto, metodo: "Binance Pay", referencia });
-
-    if (res.error) {
-      msgEl.innerText = "⚠️ " + res.error;
-      return;
-    }
-    userState.saldo = res.nuevoSaldo;
-    renderHeader();
-
-    if (res.auto) {
-      msgEl.innerText = `✅ ¡Pago validado! Se abonaron $${monto} USDT a tu saldo.`;
-      document.getElementById("recMonto").value = "";
-      document.getElementById("recRef").value = "";
-    } else {
-      msgEl.innerText = `✅ Retiro registrado (${res.txId}). Se enviará a tu Binance Pay.`;
-    }
-  }
-
-  async function guardarPromo() {
-    const promocion = document.getElementById("inputPromo").value.trim();
-    if (!promocion) return;
-    await apiCall({ action: "actualizarPromocion", tgId: userState.id, promocion });
-    userState.promocion = promocion;
-    renderHeader();
-    tg.showAlert("Promoción actualizada.");
-  }
+  cargarUsuario();
 </script>
 </body>
 </html>
