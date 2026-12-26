@@ -541,10 +541,10 @@
     <div class="modal-box">
       <h2 style="margin-bottom:10px;">📸 Tarjeta Lista para Redes</h2>
       <img id="sharePreview" alt="Tarjeta de resultado">
-      <div class="grid-2" style="margin-bottom:8px;">
-        <button class="btn-secondary" onclick="compartirImagenNativa()">📤 Compartir</button>
-        <button class="btn-primary" onclick="descargarImagen()">⬇️ Guardar</button>
-      </div>
+      <button id="btnSendPhoto" class="btn-primary" style="margin-bottom:8px;" onclick="enviarTarjetaAlChat()">
+        📩 Enviar a mi Telegram (Guardar / Compartir)
+      </button>
+      <div id="shareStatus" class="status-msg" style="margin:0 0 8px;"></div>
       <button class="btn-chip" style="width:100%;" onclick="cerrarModal()">Cerrar</button>
     </div>
   </div>
@@ -974,29 +974,30 @@
     document.getElementById("shareModal").classList.add("hidden");
   }
 
-  function descargarImagen() {
-    const a = document.createElement("a");
-    a.href = ultimoDataUrl;
-    a.download = "duelo-de-conocimiento.png";
-    a.click();
-  }
+  async function enviarTarjetaAlChat() {
+    const btn = document.getElementById("btnSendPhoto");
+    const st = document.getElementById("shareStatus");
+    btn.disabled = true;
+    st.innerText = "⏳ Enviando imagen a tu chat de Telegram...";
 
-  async function compartirImagenNativa() {
     try {
-      const res = await fetch(ultimoDataUrl);
-      const blob = await res.blob();
-      const file = new File([blob], "duelo-de-conocimiento.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "Duelo de Conocimiento",
-          text: "⚔️ Demuestra cuánto sabes en @conocimientomilitar_game_bot"
-        });
-        return;
+      const res = await apiCall({
+        action: "enviarTarjeta",
+        tgId: userState.id,
+        imageBase64: ultimoDataUrl,
+        caption: "⚔️ *Duelo de Conocimiento* — Scientia Militaris\n¿Aceptas el reto? Entra aquí 👉 @conocimientomilitar_game_bot"
+      });
+
+      if (res.ok) {
+        st.innerText = "✅ ¡Listo! Revisa tu chat con el bot para guardarla o reenviarla.";
+      } else {
+        st.innerText = "⚠️ " + (res.error || "No se pudo enviar la imagen.");
       }
-    } catch (e) {}
-    descargarImagen();
-    tg.showAlert("Imagen guardada. Ya puedes compartirla en WhatsApp, Instagram o Telegram.");
+    } catch (e) {
+      st.innerText = "⚠️ Error de conexión al enviar la imagen.";
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   cargarUsuario();
